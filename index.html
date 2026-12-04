@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>那年课间操</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Ma+Shan+Zheng&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0d0b; --bg2:#15130f; --bg3:#1c1914; --cream:#efe6d2; --muted:#9d9483; --dim:#6b6457;
+  --gold:#d6b47a; --gold2:#f1d9a6; --red:#c23b2e; --line:rgba(239,230,210,.12);
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+  --hand:"Ma Shan Zheng","KaiTi","STKaiti",serif;
+  --latin:"Cormorant Garamond","Times New Roman",serif;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--cream);font-family:var(--serif);line-height:1.8;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none}
+a{color:inherit}
+::selection{background:var(--gold);color:var(--bg)}
+
+/* 胶片颗粒 + 暗角，全局 */
+.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.vignette{position:fixed;inset:0;z-index:89;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.eyebrow{font-family:var(--latin);font-style:italic;font-size:17px;letter-spacing:.12em;color:var(--gold)}
+.eyebrow b{font-family:var(--serif);font-style:normal;font-weight:600;font-size:13px;letter-spacing:.4em;color:var(--muted);margin-left:12px}
+.h2{font-weight:900;font-size:clamp(34px,5.2vw,64px);line-height:1.18;letter-spacing:.02em;margin-top:14px}
+.h2 em{font-style:normal;color:var(--gold)}
+.lede{color:var(--muted);font-size:17px;max-width:38em;margin-top:18px}
+.rule{height:1px;background:var(--line);margin:0 auto}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
+
+/* ============ 开场：胶片倒计时 ============ */
+.intro{position:fixed;inset:0;z-index:100;background:#0a0908;display:grid;place-items:center;transition:opacity 1.2s var(--ease),visibility 1.2s}
+.intro.gone{opacity:0;visibility:hidden}
+.leader{position:relative;width:min(56vmin,360px);aspect-ratio:1;display:grid;place-items:center}
+.leader svg{position:absolute;inset:0;width:100%;height:100%}
+.leader .sweep{position:absolute;inset:6%;border-radius:50%;background:conic-gradient(rgba(214,180,122,.35) 0deg,transparent 0deg);}
+.leader .num{font-family:var(--latin);font-size:min(30vmin,190px);line-height:1;color:var(--cream);position:relative}
+.intro-card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;opacity:0;transition:opacity 1s}
+.intro-card.show{opacity:1}
+.intro-card h1{font-weight:900;font-size:clamp(44px,9vw,110px);letter-spacing:.12em;line-height:1.1}
+.intro-card h1 span{color:var(--gold)}
+.intro-card p{font-family:var(--latin);font-style:italic;color:var(--muted);font-size:20px;letter-spacing:.2em;margin-top:10px}
+.enter{margin-top:38px;border:1px solid var(--gold);color:var(--gold);padding:12px 36px;letter-spacing:.4em;font-size:15px;transition:.4s}
+.enter:hover{background:var(--gold);color:var(--bg)}
+.skip{position:absolute;right:28px;bottom:24px;color:var(--dim);font-size:13px;letter-spacing:.2em}
+
+/* ============ 导航 ============ */
+.nav{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:80;display:flex;flex-direction:column;gap:16px}
+.nav a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;font-size:12px;letter-spacing:.2em;color:transparent;transition:.3s}
+.nav a i{width:7px;height:7px;border-radius:50%;background:var(--dim);transition:.3s}
+.nav a:hover{color:var(--muted)}
+.nav a.on i{background:var(--gold);transform:scale(1.5)}
+.nav a.on{color:var(--gold)}
+.sound{position:fixed;left:26px;bottom:24px;z-index:80;display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.3em;color:var(--muted)}
+.sound .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+.sound .bars i{width:2px;background:var(--gold);height:30%}
+.sound.on .bars i{animation:eq .9s infinite ease-in-out}
+.sound .bars i:nth-child(2){animation-delay:.2s}.sound .bars i:nth-child(3){animation-delay:.4s}.sound .bars i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+
+/* ============ HERO ============ */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:110px 0 80px}
+.hero-bg{position:absolute;inset:0;background:url(assets/bg_playground.jpg) center/cover;filter:saturate(.7) brightness(.62);animation:kenburns 30s ease-in-out infinite alternate;transform-origin:30% 60%}
+@keyframes kenburns{from{transform:scale(1.05)}to{transform:scale(1.18) translate(-1.5%,1%)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,13,11,.94) 0%,rgba(14,13,11,.7) 45%,rgba(14,13,11,.25) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr .75fr;gap:60px;align-items:center;width:100%}
+.hero h1{font-weight:900;font-size:clamp(56px,9.5vw,132px);line-height:1.02;letter-spacing:.04em;margin-top:22px}
+.hero h1 .l2{display:block;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#a98450);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .quote{font-family:var(--hand);font-size:clamp(22px,2.6vw,32px);color:var(--cream);margin-top:28px;opacity:.92}
+.hero .quote::before{content:"「";color:var(--gold)}.hero .quote::after{content:"」";color:var(--gold)}
+.hero .meta{display:flex;gap:34px;margin-top:40px;flex-wrap:wrap}
+.hero .meta div{border-left:1px solid var(--gold);padding-left:14px}
+.hero .meta b{display:block;font-family:var(--latin);font-weight:500;font-size:34px;line-height:1.1}
+.hero .meta span{font-size:12px;letter-spacing:.25em;color:var(--muted)}
+.cta{display:flex;gap:14px;margin-top:44px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 28px;font-size:14px;letter-spacing:.3em;border:1px solid var(--line);transition:.35s var(--ease);text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.gold:hover{background:var(--gold2);color:var(--bg)}
+
+.device{position:relative;width:min(100%,330px);margin:0 auto;aspect-ratio:576/1016;border-radius:30px;padding:10px;
+  background:linear-gradient(145deg,#2b2721,#0d0c0a);box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 0 1px rgba(214,180,122,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+.device video{width:100%;height:100%;object-fit:cover;border-radius:22px;display:block;background:#000}
+.device::after{content:"";position:absolute;inset:10px;border-radius:22px;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.1),transparent 35%),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
+.device .rec{position:absolute;top:24px;left:26px;z-index:2;font-family:var(--latin);font-size:13px;letter-spacing:.2em;color:#fff;display:flex;align-items:center;gap:6px;text-shadow:0 1px 4px #000}
+.device .rec i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.device .play{position:absolute;inset:0;z-index:3;display:grid;place-items:center;transition:opacity .4s}
+.device .play span{width:74px;height:74px;border-radius:50%;background:rgba(14,13,11,.55);backdrop-filter:blur(6px);border:1px solid rgba(214,180,122,.6);display:grid;place-items:center}
+.device .play span::after{content:"";border-left:20px solid var(--gold);border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:6px}
+.device.playing .play{opacity:0}
+.scroll-hint{position:absolute;left:50%;bottom:26px;z-index:2;transform:translateX(-50%);font-size:11px;letter-spacing:.4em;color:var(--muted);text-align:center}
+.scroll-hint i{display:block;width:1px;height:46px;margin:10px auto 0;background:linear-gradient(var(--gold),transparent);animation:drop 2s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ============ 序章：我的解读 ============ */
+.essay{padding:150px 0 120px}
+.essay-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:start}
+.essay .big{font-size:clamp(22px,2.4vw,30px);line-height:1.75;font-weight:600}
+.essay .big::first-letter{float:left;font-size:4.2em;line-height:.9;margin:6px 14px 0 0;color:var(--gold);font-weight:900}
+.essay .big mark{background:none;color:var(--gold2);border-bottom:1px solid var(--gold)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:90px;border:1px solid var(--line)}
+.pillar{background:var(--bg);padding:40px 32px 44px;position:relative;transition:background .5s}
+.pillar:hover{background:var(--bg3)}
+.pillar .n{font-family:var(--latin);font-size:64px;line-height:1;color:transparent;-webkit-text-stroke:1px var(--gold)}
+.pillar h3{font-size:24px;font-weight:900;margin-top:22px;letter-spacing:.06em}
+.pillar h3 small{display:block;font-family:var(--latin);font-style:italic;font-weight:400;font-size:15px;color:var(--gold);letter-spacing:.1em}
+.pillar p{color:var(--muted);font-size:15px;margin-top:14px}
+.calc{margin-top:70px;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:40px 0}
+.calc .eq{font-family:var(--latin);font-size:clamp(28px,4vw,52px);line-height:1.2;white-space:nowrap}
+.calc .eq b{color:var(--gold);font-weight:500}
+.calc .eq small{font-size:.45em;color:var(--muted);font-style:italic}
+.calc p{color:var(--muted);font-size:15px}
+
+/* ============ 影像解剖：滚动叙事 ============ */
+.anatomy{padding:120px 0 40px;background:linear-gradient(var(--bg),var(--bg2))}
+.story{display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;margin-top:70px}
+.sticky{position:sticky;top:12vh;height:76vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sticky .device{width:auto;height:100%;max-height:640px}
+.sticky .tc{margin-top:16px;font-family:var(--latin);font-size:15px;letter-spacing:.3em;color:var(--muted)}
+.sticky .tc b{color:var(--gold);font-weight:500}
+.seg-bar{display:flex;gap:4px;width:100%;max-width:340px;margin-top:12px}
+.seg-bar i{flex:1;height:2px;background:var(--line);position:relative;overflow:hidden}
+.seg-bar i.on::after{content:"";position:absolute;inset:0;background:var(--gold)}
+.chapter{min-height:86vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0;opacity:.25;transition:opacity .6s}
+.chapter.active{opacity:1}
+.chapter .time{font-family:var(--latin);font-size:15px;letter-spacing:.3em;color:var(--gold)}
+.chapter h3{font-size:clamp(32px,4vw,52px);font-weight:900;line-height:1.2;margin-top:10px}
+.chapter .desc{color:var(--cream);opacity:.85;font-size:17px;margin-top:18px;max-width:30em}
+.chapter .still{margin-top:28px;width:100%;max-width:520px;aspect-ratio:16/10;object-fit:cover;filter:sepia(.3) saturate(.8) contrast(1.05);border:1px solid var(--line)}
+.note{margin-top:26px;max-width:32em;padding:18px 22px;border-left:2px solid var(--gold);background:rgba(214,180,122,.06)}
+.note small{display:block;font-size:11px;letter-spacing:.35em;color:var(--gold);margin-bottom:6px}
+.note p{font-family:var(--hand);font-size:22px;line-height:1.6;color:var(--gold2)}
+
+/* ============ 视频指纹 ============ */
+.print{padding:130px 0;background:var(--bg2)}
+.barcode{margin-top:60px;height:150px;display:flex;border:1px solid var(--line);position:relative;cursor:pointer}
+.barcode i{flex:1;height:100%}
+.markers{position:relative;height:40px;margin-top:10px}
+.markers span{position:absolute;top:0;font-size:12px;letter-spacing:.15em;color:var(--muted);transform:translateX(-1px);border-left:1px solid var(--gold);padding-left:8px;line-height:1.4}
+.markers span b{display:block;color:var(--gold);font-family:var(--latin);font-weight:500;letter-spacing:.1em}
+.wave{margin-top:44px;height:130px;position:relative;cursor:pointer}
+.wave svg{width:100%;height:100%;display:block}
+.wave .ph{position:absolute;top:-6px;bottom:-6px;width:1px;background:var(--red);left:0;box-shadow:0 0 10px var(--red);pointer-events:none}
+.print-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:70px}
+.print-foot h4{font-size:13px;letter-spacing:.35em;color:var(--gold);font-weight:600}
+.print-foot p{color:var(--muted);font-size:15px;margin-top:10px}
+.swatches{display:flex;gap:10px;margin-top:16px}
+.swatches i{flex:1;height:56px;border:1px solid var(--line);position:relative}
+.swatches i span{position:absolute;left:0;bottom:-22px;font-family:var(--latin);font-size:12px;color:var(--dim);letter-spacing:.05em}
+.legend-tip{font-size:12px;color:var(--dim);letter-spacing:.15em;margin-top:8px}
+
+/* ============ 广播站 ============ */
+.radio{padding:140px 0;position:relative;overflow:hidden}
+.radio::before{content:"";position:absolute;width:900px;height:900px;left:-300px;top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(214,180,122,.10),transparent 65%)}
+.radio-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;align-items:center;margin-top:60px;position:relative}
+.horn-wrap{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:0 auto}
+.horn-wrap svg{width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke:var(--gold);stroke-width:1.2;opacity:0;transform-origin:300px 200px}
+.on-air .ring{animation:ring 2.4s infinite var(--ease)}
+.on-air .ring:nth-of-type(2){animation-delay:.8s}.on-air .ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes ring{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}
+.onair{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);padding:4px 14px;font-size:12px;letter-spacing:.35em;color:var(--dim);transition:.3s}
+.on-air .onair{color:#fff;border-color:var(--red);background:var(--red)}
+.announce{font-family:var(--hand);font-size:clamp(24px,3vw,38px);line-height:1.5;min-height:3.2em;margin-top:22px;color:var(--gold2)}
+.announce .cur{display:inline-block;width:2px;height:.9em;background:var(--gold);vertical-align:-2px;margin-left:3px;animation:blink 1s steps(2) infinite}
+.beats{display:flex;gap:10px;margin:30px 0 26px}
+.beat{flex:1;max-width:56px;aspect-ratio:1;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--latin);font-size:22px;color:var(--dim);transition:.08s}
+.beat.hit{background:var(--gold);color:var(--bg);border-color:var(--gold);transform:translateY(-4px)}
+.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:30px}
+.move{background:var(--bg);padding:14px 16px;transition:.4s}
+.move small{display:block;font-family:var(--latin);font-style:italic;color:var(--dim);font-size:13px}
+.move b{font-weight:600;font-size:16px;letter-spacing:.1em}
+.move.now{background:var(--gold);color:var(--bg)}
+.move.now small{color:rgba(14,13,11,.6)}
+.move.done b{color:var(--dim)}
+.fine{font-size:12px;color:var(--dim);margin-top:18px;letter-spacing:.05em}
+
+/* ============ 课间二十分钟 ============ */
+.recess{position:relative;padding:140px 0;overflow:hidden}
+.recess-bg{position:absolute;inset:0;background:url(assets/bg_corridor.jpg) center/cover fixed;filter:saturate(.65) brightness(.5)}
+.recess::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(14,13,11,.55) 25%,rgba(14,13,11,.55) 75%,var(--bg))}
+.recess .wrap{position:relative;z-index:2}
+.timeline{margin-top:70px;display:grid;grid-template-columns:repeat(6,1fr);position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:44px;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 10%,var(--gold) 90%,transparent)}
+.tl{padding:0 14px;text-align:center}
+.tl .clock{font-family:var(--latin);font-size:28px;color:var(--cream);line-height:1}
+.tl .dot{width:13px;height:13px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);margin:12px auto 22px;position:relative;z-index:2}
+.tl.key .dot{background:var(--gold);box-shadow:0 0 0 6px rgba(214,180,122,.2)}
+.tl h4{font-size:19px;font-weight:900;letter-spacing:.08em}
+.tl p{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+
+/* ============ 名场面清单 ============ */
+.check-sec{padding:140px 0}
+.check-layout{display:grid;grid-template-columns:1fr 320px;gap:60px;margin-top:60px;align-items:start}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.check{display:flex;gap:16px;align-items:flex-start;text-align:left;background:var(--bg);padding:22px 22px;transition:background .35s}
+.check:hover{background:var(--bg3)}
+.check .box{flex:0 0 22px;height:22px;border:1px solid var(--dim);margin-top:5px;position:relative;transition:.3s}
+.check.on .box{background:var(--gold);border-color:var(--gold)}
+.check.on .box::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check b{display:block;font-weight:600;font-size:17px;letter-spacing:.04em}
+.check span{font-size:13.5px;color:var(--muted)}
+.check.on b{color:var(--gold2)}
+.scorecard{position:sticky;top:120px;text-align:center;border:1px solid var(--line);padding:40px 28px;background:var(--bg2)}
+.scorecard svg{width:190px;height:190px;transform:rotate(-90deg)}
+.scorecard .track{fill:none;stroke:var(--line);stroke-width:4}
+.scorecard .prog{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.score-num{margin-top:-128px;height:128px;font-family:var(--latin);font-size:60px;line-height:1}
+.score-num small{display:block;font-size:16px;color:var(--muted);letter-spacing:.2em;margin-top:6px}
+.verdict{font-family:var(--hand);font-size:26px;color:var(--gold2);margin-top:22px;line-height:1.5;min-height:2.6em}
+.reset{font-size:12px;letter-spacing:.3em;color:var(--dim);margin-top:16px}
+
+/* ============ 胶片墙 ============ */
+.reel{padding:120px 0 140px;background:var(--bg2);overflow:hidden}
+.strip{margin-top:60px;background:#060605;padding:30px 0;position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,transparent 0 12px,#2a2620 12px 26px,transparent 26px 36px)}
+.strip::before{top:8px}.strip::after{bottom:8px}
+.track-row{display:flex;gap:14px;width:max-content;animation:roll 60s linear infinite}
+.strip:hover .track-row{animation-play-state:paused}
+@keyframes roll{to{transform:translateX(-50%)}}
+.frame{width:300px;flex:none;position:relative}
+.frame img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:sepia(.6) saturate(.6) contrast(1.05) brightness(.9);transition:filter .6s}
+.frame:hover img{filter:none}
+.frame figcaption{position:absolute;left:12px;bottom:10px;font-family:var(--hand);font-size:20px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.frame .fno{position:absolute;right:10px;top:8px;font-family:var(--latin);font-size:12px;color:rgba(255,255,255,.7);letter-spacing:.2em}
+
+/* ============ 尾声 ============ */
+.coda{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:140px 0}
+.coda-bg{position:absolute;inset:0;background:url(assets/bg_playground.jpg) center/cover;filter:grayscale(.85) brightness(.4)}
+.coda::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(14,13,11,.5) 30%,rgba(14,13,11,.7) 80%,var(--bg))}
+.coda .wrap{position:relative;z-index:2;text-align:center}
+.coda .lines p{font-size:clamp(20px,2.6vw,30px);line-height:2.1;font-weight:600;opacity:.9}
+.coda .lines p.dim{color:var(--muted);font-weight:400}
+.coda h2{font-family:var(--hand);font-weight:400;font-size:clamp(46px,8vw,100px);color:var(--gold2);margin-top:50px;line-height:1.2}
+.msgs{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:50px}
+.msg{border:1px solid var(--line);background:rgba(14,13,11,.55);backdrop-filter:blur(4px);padding:12px 20px;font-family:var(--hand);font-size:21px;color:var(--cream)}
+.coda .cta{justify-content:center}
+footer{text-align:center;padding:40px 20px 60px;color:var(--dim);font-size:12px;letter-spacing:.2em;border-top:1px solid var(--line)}
+
+/* ============ 响应式 ============ */
+@media (max-width:980px){
+  .nav{display:none}
+  .hero .wrap,.essay-grid,.radio-grid,.check-layout{grid-template-columns:1fr}
+  .hero .wrap{gap:50px}
+  .pillars{grid-template-columns:1fr}
+  .calc{grid-template-columns:1fr;gap:16px}
+  .story{grid-template-columns:1fr;gap:0}
+  .sticky{top:0;height:46vh;z-index:5;background:linear-gradient(var(--bg2) 85%,transparent);padding:14px 0 18px}
+  .chapter{min-height:70vh}
+  .print-foot{grid-template-columns:1fr}
+  .timeline{grid-template-columns:repeat(3,1fr);row-gap:40px}
+  .timeline::before{display:none}
+  .moves{grid-template-columns:repeat(2,1fr)}
+  .scorecard{position:static}
+  .recess-bg{background-attachment:scroll}
+}
+@media (max-width:620px){
+  .wrap{padding:0 18px}
+  .checks{grid-template-columns:1fr}
+  .timeline{grid-template-columns:repeat(2,1fr)}
+  .hero .meta{gap:20px}
+  .barcode{height:96px}
+  .wave{height:90px}
+  .frame{width:220px}
+  .sound{left:16px;bottom:14px}
+  .beats{gap:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grain"></div><div class="vignette"></div>
+
+<!-- ============ 开场倒计时 ============ -->
+<div class="intro" id="intro">
+  <div class="leader" id="leader">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(239,230,210,.35)" stroke-width=".6"/><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(239,230,210,.25)" stroke-width=".6"/><line x1="50" y1="0" x2="50" y2="100" stroke="rgba(239,230,210,.2)" stroke-width=".4"/><line x1="0" y1="50" x2="100" y2="50" stroke="rgba(239,230,210,.2)" stroke-width=".4"/></svg>
+    <div class="sweep" id="sweep"></div>
+    <div class="num" id="leaderNum">3</div>
+  </div>
+  <div class="intro-card" id="introCard">
+    <div>
+      <div class="eyebrow">A 23-second collective memory</div>
+      <h1>那年<span>课间操</span></h1>
+      <p>RECESS · CIRCA 2010</p>
+      <button class="enter" id="enterBtn">进 入 回 忆</button>
+    </div>
+  </div>
+  <button class="skip" id="skipBtn">跳过 ›</button>
+</div>
+
+<nav class="nav" id="nav">
+  <a href="#top" data-s="top">序幕<i></i></a>
+  <a href="#essay" data-s="essay">解读<i></i></a>
+  <a href="#anatomy" data-s="anatomy">镜头<i></i></a>
+  <a href="#print" data-s="print">指纹<i></i></a>
+  <a href="#radio" data-s="radio">广播<i></i></a>
+  <a href="#recess" data-s="recess">课间<i></i></a>
+  <a href="#check" data-s="check">名场面<i></i></a>
+  <a href="#coda" data-s="coda">尾声<i></i></a>
+</nav>
+<button class="sound" id="soundBtn" aria-label="播放原声"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="soundLabel">原声 OFF</span></button>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow reveal">Chapter 0 · Prologue <b>序幕</b></div>
+      <h1 class="reveal d1">那年的<span class="l2">课间操</span></h1>
+      <p class="quote reveal d2">80 90后看过来！<br>这是不是你熟悉的音乐和背影</p>
+      <div class="meta reveal d3">
+        <div><b>22.9″</b><span>片长</span></div>
+        <div><b>5</b><span>个镜头</span></div>
+        <div><b>2</b><span>个场景</span></div>
+        <div><b>∞</b><span>次回放</span></div>
+      </div>
+      <div class="cta reveal d3">
+        <button class="btn gold" id="heroPlay">▶ 带声音播放</button>
+        <a class="btn" href="#essay">读我的解读 ↓</a>
+      </div>
+    </div>
+    <div class="reveal d2">
+      <div class="device" id="heroDevice">
+        <div class="rec"><i></i>REC · 2010</div>
+        <video id="vid" src="assets/video.mp4" poster="assets/poster.jpg" playsinline preload="metadata"></video>
+        <button class="play" id="heroOverlay" aria-label="播放"><span></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">向下滚动<i></i></div>
+</header>
+
+<!-- ============ 序章：我的解读 ============ -->
+<section class="essay" id="essay">
+  <div class="wrap">
+    <div class="essay-grid">
+      <div class="reveal">
+        <div class="eyebrow">Chapter 1 · Reading <b>我的解读</b></div>
+        <h2 class="h2">为什么<br>二十三秒，<br><em>就能让人破防</em></h2>
+      </div>
+      <div>
+        <p class="big reveal d1">画面糊、镜头晃，也没有一个主角，按理说没什么可看的。可它一下子打中了三样东西：一段<mark>听过上千遍的旋律</mark>，一个<mark>动作整齐的集体</mark>，还有一群<mark>叫不出名字、却认得出背影的人</mark>。</p>
+        <p class="lede reveal d2">文案没写“青春”，也没写“怀念”，只问了一句：这是不是你熟悉的音乐和背影。它把认没认出来交给你自己判断，所以评论区里每个人都说起了自己的学校。</p>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar reveal">
+        <div class="n">01</div>
+        <h3><small>The Sound Anchor</small>声音锚点</h3>
+        <p>同一段音乐，每个上学日放一次，一放就是好几年。它早就不只是一首曲子，而是“上午第二节课下了”的信号。前奏一响，人还没想起来，身体先想起来了。</p>
+      </div>
+      <div class="pillar reveal d1">
+        <div class="n">02</div>
+        <h3><small>The Ritual</small>集体仪式</h3>
+        <p>几百上千人、同一个口令、同一个动作，是很多人这辈子最大规模的一次同步。那时只觉得烦，后来上了班，再也没有一个地方会让所有人一起抬手。</p>
+      </div>
+      <div class="pillar reveal d2">
+        <div class="n">03</div>
+        <h3><small>The Imperfect Truth</small>不完美的真实</h3>
+        <p>视频里有认真做的，也有弯着腰糊弄的，有人还冲镜头偷笑。毕业照是摆出来的，这段不是，所以更像那时候真实的样子。</p>
+      </div>
+    </div>
+
+    <div class="calc reveal">
+      <div class="eq"><b>~190</b> 天 × <b>6–12</b> 年 ≈ <b>1,000+</b> <small>次</small></div>
+      <p>粗略估算：按一学年大约 190 个上学日、从小学到高中做 6 到 12 年课间操来算，那段旋律你至少完整听过一千多遍。一首流行歌很难有这样的重复次数，这也是它被记得这么牢的原因。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 影像解剖 ============ -->
+<section class="anatomy" id="anatomy">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Chapter 2 · Anatomy <b>镜头解剖</b></div>
+      <h2 class="h2">五个镜头，<em>一次课间</em></h2>
+      <p class="lede">往下滚动，左边的画面会自动切到对应片段循环播放。每段后面附了我的批注。</p>
+    </div>
+    <div class="story">
+      <div class="sticky">
+        <div class="device" id="storyDevice"><video id="vid2" src="assets/video.mp4" muted playsinline preload="auto"></video></div>
+        <div class="tc">SHOT <b id="shotNo">01</b> / 05 · <span id="tcNow">00:00</span></div>
+        <div class="seg-bar" id="segBar"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="chapters">
+        <article class="chapter" data-a="0" data-b="5.2">
+          <div class="time">SHOT 01 · 00:00 — 00:05</div>
+          <h3>铃响，下楼</h3>
+          <p class="desc">白墙、水磨石地面，学生一个接一个从走廊往外走。有人伸手挡脸，有人冲镜头笑，穿红外套的女生把手插在口袋里。</p>
+          <img class="still" src="assets/s_0_8.jpg" alt="学生沿走廊排队走出" loading="lazy">
+          <div class="note"><small>我的批注</small><p>镜头逆着人流，每个人都要从它面前走过，像点名一样。很多人看到这里，会下意识在队伍里找自己。</p></div>
+        </article>
+        <article class="chapter" data-a="5.2" data-b="8.4">
+          <div class="time">SHOT 02 · 00:05 — 00:08</div>
+          <h3>齐刘海方阵</h3>
+          <p class="desc">女生们在楼前站队：齐刘海、条纹毛衣、蕾丝圆领、波点开衫，几乎一样的打扮。</p>
+          <img class="still" src="assets/s_6_6.jpg" alt="女生们排队集合" loading="lazy">
+          <div class="note"><small>我的批注</small><p>那几年大家的穿着很接近，所以画面里每个人都像你认识的谁。这是整段视频的“代入开关”。</p></div>
+        </article>
+        <article class="chapter" data-a="8.4" data-b="12.4">
+          <div class="time">SHOT 03 · 00:08 — 00:12</div>
+          <h3>雨后的水泥地</h3>
+          <p class="desc">操场上的积水还没干，画着白线的水泥地上，男生已经张开双臂开始做操，背后是贴着白瓷砖的教学楼。</p>
+          <img class="still" src="assets/s_10_2.jpg" alt="男生在湿操场上做伸展" loading="lazy">
+          <div class="note"><small>我的批注</small><p>积水是我觉得全片最重要的细节：下过雨也照样做，课间操比天气还准时。这种雷打不动，正是“仪式”的意思。</p></div>
+        </article>
+        <article class="chapter" data-a="12.4" data-b="17">
+          <div class="time">SHOT 04 · 00:12 — 00:17</div>
+          <h3>扶膝派</h3>
+          <p class="desc">到了体前屈这一节，好几个男生直接扶着膝盖喘口气，动作幅度全看心情。</p>
+          <img class="still" src="assets/s_15_6.jpg" alt="男生弯腰扶膝" loading="lazy">
+          <div class="note"><small>我的批注</small><p>这几秒最真实：没几个人真的认真做，但所有人都到场了。人到齐了，比动作做标准更重要。</p></div>
+        </article>
+        <article class="chapter" data-a="17" data-b="22.9">
+          <div class="time">SHOT 05 · 00:17 — 00:23</div>
+          <h3>最后一节</h3>
+          <p class="desc">篮球架、刚栽的小树、灰白的天。女生举手、下蹲、跳起来，画面到这里就停了。</p>
+          <img class="still" src="assets/s_18_0.jpg" alt="女生在操场举手跳跃" loading="lazy">
+          <div class="note"><small>我的批注</small><p>视频停在操还没做完的时候，就像那段日子，没有正式结束，只是有一天不再集合了。</p></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 视频指纹 ============ -->
+<section class="print" id="print">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Chapter 3 · Fingerprint <b>记忆的颜色与声音</b></div>
+      <h2 class="h2">把这 23 秒<em>压成一条色带</em></h2>
+      <p class="lede">下面两条图都是从视频里算出来的：每 1/8 秒取一帧、算出整帧的平均色，排成一条色带；再把整段音轨的响度画成声纹。点任意位置，会带声音从那一秒开始播放。</p>
+    </div>
+    <div class="barcode reveal" id="barcode" title="点击跳转"></div>
+    <div class="markers" id="markers"></div>
+    <div class="wave reveal" id="wave"><svg id="waveSvg" preserveAspectRatio="none"></svg><div class="ph" id="ph"></div></div>
+    <div class="legend-tip">↑ 声纹 · 红线是当前播放位置</div>
+    <div class="print-foot">
+      <div class="reveal">
+        <h4>颜色：几乎全是灰</h4>
+        <p>183 帧的平均色几乎都在暖灰和冷灰之间。阴天、水泥地、深色外套和牛仔裤，记忆里那几年的颜色，大概就是这种灰。</p>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="reveal d1">
+        <h4>声音：一刻没停</h4>
+        <p>声纹从头到尾都没有掉到静音，最低处也有峰值的 10% 左右，说明背景音乐贯穿全片，没有一秒空白。这正对应文案里的“熟悉的音乐”。</p>
+      </div>
+      <div class="reveal d2">
+        <h4>节奏：前慢后快</h4>
+        <p>前 8 秒是走廊和排队，人在镜头前慢慢走过；后 15 秒切到操场，镜头跟着动作晃。剪辑节奏和一次课间操一样，先集合，再做操。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 广播站 ============ -->
+<section class="radio" id="radio">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Chapter 4 · On Air <b>广播站</b></div>
+      <h2 class="h2">喇叭一响，<em>全校都动了</em></h2>
+    </div>
+    <div class="radio-grid" id="radioGrid">
+      <div class="horn-wrap reveal">
+        <svg viewBox="0 0 420 420" aria-hidden="true">
+          <defs>
+            <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e4d8"/><stop offset=".45" stop-color="#a7a296"/><stop offset=".55" stop-color="#8b867b"/><stop offset="1" stop-color="#cfc9bb"/></linearGradient>
+            <radialGradient id="mouth" cx=".4" cy=".5" r=".6"><stop offset="0" stop-color="#0d0c0a"/><stop offset=".7" stop-color="#3a372f"/><stop offset="1" stop-color="#9a9488"/></radialGradient>
+            <linearGradient id="pole" x1="0" x2="1"><stop offset="0" stop-color="#4a463e"/><stop offset=".5" stop-color="#8a8578"/><stop offset="1" stop-color="#3a372f"/></linearGradient>
+          </defs>
+          <circle class="ring" cx="300" cy="200" r="90"/>
+          <circle class="ring" cx="300" cy="200" r="90"/>
+          <circle class="ring" cx="300" cy="200" r="90"/>
+          <rect x="72" y="150" width="22" height="270" fill="url(#pole)"/>
+          <rect x="60" y="188" width="70" height="14" rx="3" fill="#5c574d"/>
+          <path d="M120 176 L130 176 L282 110 L282 290 L130 224 L120 224 Z" fill="url(#metal)"/>
+          <path d="M130 176 L282 110 L282 128 L130 186 Z" fill="rgba(255,255,255,.25)"/>
+          <rect x="96" y="178" width="30" height="44" rx="6" fill="#77726a"/>
+          <ellipse cx="282" cy="200" rx="24" ry="92" fill="url(#mouth)" stroke="#c9c3b5" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="reveal d1">
+        <span class="onair"><i>●</i> ON AIR</span>
+        <div class="announce"><span id="annText">全国中小学生广播体操，现在开始——</span><span class="cur"></span></div>
+        <div class="beats" id="beats"></div>
+        <div class="cta" style="margin-top:0">
+          <button class="btn gold" id="startDrill">▶ 开始做操</button>
+          <button class="btn" id="stopDrill">■ 解散</button>
+        </div>
+        <div class="moves" id="moves"></div>
+        <p class="fine">节拍声用浏览器 WebAudio 合成，不是视频原声。不同年份、不同学校的版本动作顺序不一样，这里用的是常见的八节叫法。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 课间二十分钟 ============ -->
+<section class="recess" id="recess">
+  <div class="recess-bg"></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Chapter 5 · Twenty Minutes <b>大课间</b></div>
+      <h2 class="h2">视频之外的<em>二十分钟</em></h2>
+      <p class="lede">视频只拍到了中间一段。把前后补上，一次大课间大概是这样的。时间是示意，每个学校都不一样。</p>
+    </div>
+    <div class="timeline">
+      <div class="tl reveal"><div class="clock">09:40</div><div class="dot"></div><h4>下课铃</h4><p>老师话还没说完，大家已经开始收东西</p></div>
+      <div class="tl key reveal d1"><div class="clock">09:42</div><div class="dot"></div><h4>挤下楼</h4><p>走廊堵成一条长龙，就是视频的开头</p></div>
+      <div class="tl key reveal d2"><div class="clock">09:45</div><div class="dot"></div><h4>集合站队</h4><p>按班级、按个子，站到白线上</p></div>
+      <div class="tl key reveal d3"><div class="clock">09:47</div><div class="dot"></div><h4>广播体操</h4><p>前奏一响，就是视频的高潮</p></div>
+      <div class="tl reveal d1"><div class="clock">09:53</div><div class="dot"></div><h4>解散冲刺</h4><p>小卖部、厕所、饮水机，三个方向一起冲</p></div>
+      <div class="tl reveal d2"><div class="clock">10:00</div><div class="dot"></div><h4>上课铃</h4><p>满头汗跑回教室，接着做眼保健操</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 名场面清单 ============ -->
+<section class="check-sec" id="check">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Chapter 6 · Checklist <b>名场面</b></div>
+      <h2 class="h2">这 12 个场面，<em>你中了几个</em></h2>
+    </div>
+    <div class="check-layout">
+      <div class="checks" id="checks"></div>
+      <aside class="scorecard reveal">
+        <svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="prog" id="prog" cx="50" cy="50" r="44"/></svg>
+        <div class="score-num"><span id="scoreNum">0</span><small>/ 12</small></div>
+        <div class="verdict" id="verdict">先勾一条试试</div>
+        <button class="reset" id="resetBtn">重 置</button>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 胶片带 ============ -->
+<section class="reel">
+  <div class="wrap reveal">
+    <div class="eyebrow">Chapter 7 · Film Reel <b>胶片</b></div>
+    <h2 class="h2">毕业照里<em>没有的那些背影</em></h2>
+    <p class="lede">鼠标移到画面上会暂停，并恢复原色。</p>
+  </div>
+  <div class="strip"><div class="track-row" id="trackRow"></div></div>
+</section>
+
+<!-- ============ 尾声 ============ -->
+<section class="coda" id="coda">
+  <div class="coda-bg"></div>
+  <div class="wrap">
+    <div class="lines">
+      <p class="reveal">后来我们有了工位、地铁和打卡机。</p>
+      <p class="reveal d1">再也没有一个声音，能让所有人同时抬起手。</p>
+      <p class="reveal d2 dim">音乐停了，操场空了，那些背影也散了。</p>
+    </div>
+    <h2 class="reveal d3">下课了，同学们</h2>
+    <div class="msgs reveal">
+      <div class="msg">勿忘我 —— 你的同桌</div>
+      <div class="msg">做操别站最后一排了</div>
+      <div class="msg">祝你前程似锦，友谊长存</div>
+      <div class="msg">小卖部的辣条还欠你五毛</div>
+      <div class="msg">那年的雨，下在操场上</div>
+    </div>
+    <div class="cta reveal" style="margin-top:56px">
+      <button class="btn gold" id="replayBtn">↺ 再看一遍</button>
+      <button class="btn" id="bellBtn">🔔 再响一次下课铃</button>
+    </div>
+  </div>
+</section>
+<footer>根据视频《回忆杀.mp4》制作 · 截图、色带与声纹均取自原视频 · 操场与走廊背景图由 AI 生成</footer>
+
+<script src="assets/data.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const vid=$('#vid'), vid2=$('#vid2');
+  const DUR=22.9;
+  const fmt=t=>'00:'+String(Math.floor(t)).padStart(2,'0');
+
+  /* ---------- 开场倒计时 ---------- */
+  const intro=$('#intro');
+  function closeIntro(){ intro.classList.add('gone'); document.body.style.overflow=''; }
+  document.body.style.overflow='hidden';
+  (function countdown(){
+    const num=$('#leaderNum'), sweep=$('#sweep'); let n=3, start=performance.now();
+    function frame(now){
+      const p=((now-start)%900)/900;
+      sweep.style.background=`conic-gradient(rgba(214,180,122,.35) ${p*360}deg,transparent ${p*360}deg)`;
+      const k=3-Math.floor((now-start)/900);
+      if(k!==n && k>0){ n=k; num.textContent=n; }
+      if(k<=0){ $('#leader').style.opacity=0; $('#leader').style.transition='opacity .6s'; $('#introCard').classList.add('show'); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  $('#enterBtn').onclick=()=>{ closeIntro(); vid.muted=false; vid.play().catch(()=>{}); };
+  $('#skipBtn').onclick=closeIntro;
+
+  /* ---------- 主视频 & 原声开关 ---------- */
+  const heroDev=$('#heroDevice'), soundBtn=$('#soundBtn'), soundLabel=$('#soundLabel');
+  function syncSound(){ const on=!vid.paused && !vid.muted; soundBtn.classList.toggle('on',on); soundLabel.textContent=on?'原声 ON':'原声 OFF'; heroDev.classList.toggle('playing',!vid.paused); }
+  ['play','pause','volumechange','ended'].forEach(e=>vid.addEventListener(e,syncSound));
+  function playFrom(t){ vid.currentTime=t||0; vid.muted=false; vid.play().catch(()=>{}); }
+  $('#heroPlay').onclick=()=>playFrom(0);
+  $('#heroOverlay').onclick=()=>{ vid.muted=false; vid.play().catch(()=>{}); };
+  vid.addEventListener('click',()=>vid.paused?vid.play():vid.pause());
+  soundBtn.onclick=()=>{ if(vid.paused||vid.muted){ vid.muted=false; vid.play().catch(()=>{}); } else vid.pause(); };
+  $('#replayBtn').onclick=()=>{ document.getElementById('top').scrollIntoView({behavior:'smooth'}); setTimeout(()=>playFrom(0),600); };
+
+  /* ---------- reveal ---------- */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15});
+  $$('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- 导航高亮 ---------- */
+  const navLinks=$$('#nav a');
+  const secIO=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){ navLinks.forEach(a=>a.classList.toggle('on',a.dataset.s===e.target.id)); }
+  }),{rootMargin:'-45% 0px -50% 0px'});
+  navLinks.forEach(a=>{ const s=document.getElementById(a.dataset.s); if(s) secIO.observe(s); });
+
+  /* ---------- 滚动叙事 ---------- */
+  const chapters=$$('.chapter'), segs=$$('#segBar i');
+  let seg={a:0,b:5.2};
+  function setChapter(i){
+    chapters.forEach((c,k)=>c.classList.toggle('active',k===i));
+    segs.forEach((s,k)=>s.classList.toggle('on',k<=i));
+    $('#shotNo').textContent=String(i+1).padStart(2,'0');
+    const c=chapters[i]; seg={a:+c.dataset.a,b:+c.dataset.b};
+    vid2.currentTime=seg.a; vid2.play().catch(()=>{});
+  }
+  const chIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setChapter(chapters.indexOf(e.target)); }),{rootMargin:'-45% 0px -45% 0px'});
+  chapters.forEach(c=>chIO.observe(c));
+  vid2.addEventListener('timeupdate',()=>{
+    if(vid2.currentTime>=seg.b-0.05 || vid2.currentTime<seg.a-0.3) vid2.currentTime=seg.a;
+    $('#tcNow').textContent=fmt(vid2.currentTime);
+  });
+  vid2.addEventListener('ended',()=>{ vid2.currentTime=seg.a; vid2.play().catch(()=>{}); });
+
+  /* ---------- 视频指纹：色带 + 声纹 ---------- */
+  const D=window.MEM_DATA||{barcode:[],wave:[]};
+  const bc=$('#barcode');
+  // 原片偏灰，显示时略微提亮提饱和，便于看出变化
+  function boost(hex){
+    let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+    const m=(r+g+b)/3, k=1.9; r=m+(r-m)*k; g=m+(g-m)*k; b=m+(b-m)*k;
+    const c=v=>Math.max(0,Math.min(255,Math.round(v*1.05)));
+    return `rgb(${c(r)},${c(g)},${c(b)})`;
+  }
+  bc.innerHTML=D.barcode.map(c=>`<i style="background:${boost(c)}"></i>`).join('');
+  const shots=[[0,'走廊'],[5.2,'站队'],[8.4,'雨后'],[12.4,'扶膝'],[17,'终节']];
+  $('#markers').innerHTML=shots.map(([t,n])=>`<span style="left:${t/DUR*100}%"><b>${fmt(t)}</b>${n}</span>`).join('');
+  // 每个镜头的平均色
+  $('#swatches').innerHTML=shots.map(([t],i)=>{
+    const a=Math.floor(t/DUR*D.barcode.length), b=Math.floor((shots[i+1]?shots[i+1][0]:DUR)/DUR*D.barcode.length);
+    const sl=D.barcode.slice(a,b); let R=0,G=0,B=0;
+    sl.forEach(h=>{R+=parseInt(h.slice(1,3),16);G+=parseInt(h.slice(3,5),16);B+=parseInt(h.slice(5,7),16);});
+    const n=sl.length||1, hex='#'+[R,G,B].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');
+    return `<i style="background:${hex}"><span>${hex}</span></i>`;
+  }).join('');
+  // 声纹
+  const svg=$('#waveSvg'), W=D.wave.length, H=100;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let bars='';
+  D.wave.forEach((v,i)=>{ const h=Math.max(1.5,v*H*.92); bars+=`<rect x="${i+.15}" y="${(H-h)/2}" width=".7" height="${h}" rx=".3" data-i="${i}"/>`; });
+  svg.innerHTML=`<defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1d9a6"/><stop offset="1" stop-color="#a98450"/></linearGradient></defs><g fill="rgba(239,230,210,.18)">${bars}</g><g fill="url(#wg)" id="waveDone" style="clip-path:inset(0 100% 0 0)">${bars}</g>`;
+  const ph=$('#ph'), waveDone=document.getElementById('waveDone');
+  vid.addEventListener('timeupdate',()=>{
+    const p=vid.currentTime/(vid.duration||DUR);
+    ph.style.left=(p*100)+'%'; waveDone.style.clipPath=`inset(0 ${100-p*100}% 0 0)`;
+  });
+  function seekFromEvent(e,el){ const r=el.getBoundingClientRect(); playFrom(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*DUR); }
+  bc.onclick=e=>seekFromEvent(e,bc);
+  $('#wave').onclick=e=>seekFromEvent(e,$('#wave'));
+
+  /* ---------- 广播体操 ---------- */
+  const MOVES=['伸展运动','扩胸运动','踢腿运动','体侧运动','体转运动','全身运动','跳跃运动','整理运动'];
+  const CN=['一','二','三','四','五','六','七','八'];
+  $('#moves').innerHTML=MOVES.map((m,i)=>`<div class="move"><small>第${CN[i]}节 · No.${i+1}</small><b>${m}</b></div>`).join('');
+  $('#beats').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<div class="beat">${n}</div>`).join('');
+  const beatEls=$$('.beat'), moveEls=$$('.move'), annText=$('#annText'), radioGrid=$('#radioGrid');
+  let ctx=null, timer=null, typeTimer=null;
+  function ac(){ try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }catch(e){ ctx=null; } return ctx; }
+  function tone(f,d,type,vol){ const a=ac(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.type=type||'triangle'; o.frequency.value=f; g.gain.setValueAtTime(vol||.12,a.currentTime); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+d); }
+  function type(t){ clearInterval(typeTimer); annText.textContent=''; let i=0; typeTimer=setInterval(()=>{ annText.textContent=t.slice(0,++i); if(i>=t.length) clearInterval(typeTimer); },65); }
+  function stopDrill(msg){ clearInterval(timer); timer=null; radioGrid.classList.remove('on-air'); beatEls.forEach(b=>b.classList.remove('hit')); moveEls.forEach(m=>m.classList.remove('now','done')); if(msg) type(msg); }
+  $('#stopDrill').onclick=()=>stopDrill('广播体操到此结束，各班带回！');
+  $('#startDrill').onclick=()=>{
+    stopDrill(); ac(); radioGrid.classList.add('on-air');
+    if(!vid.paused) vid.pause();
+    let move=0, beat=-8, rounds=0;
+    type('全国中小学生广播体操，现在开始。第一节，伸展运动，预备——起！');
+    timer=setInterval(()=>{
+      if(beat<0){ beat++; if(beat===0) moveEls[0].classList.add('now'); return; }
+      const n=beat%8; beatEls.forEach((b,i)=>b.classList.toggle('hit',i===n));
+      tone(n===0?880:660,.11,'square',n===0?.13:.07); beat++;
+      if(beat%8===0 && ++rounds%2===0){
+        moveEls[move].classList.remove('now'); moveEls[move].classList.add('done'); move++;
+        if(move>=MOVES.length){ stopDrill('广播体操到此结束，各班带回！'); return; }
+        moveEls[move].classList.add('now'); type(`第${CN[move]}节，${MOVES[move]}——`);
+      }
+    },520);
+  };
+
+  /* ---------- 名场面 ---------- */
+  const ITEMS=[
+    ['铃一响，走廊瞬间堵死','下楼像下饺子，前面的人永远走不快'],
+    ['专挑最后一排站','离领操台越远越安全'],
+    ['体前屈＝扶膝盖休息','视频里那几位男生，懂的都懂'],
+    ['下过雨照样做操','绕着水坑站，鞋还是湿了'],
+    ['齐刘海、条纹毛衣、帆布鞋','那几年拍集体照，一眼看去都差不多'],
+    ['前奏一响就知道下个动作','到今天听到那段旋律，手还会动'],
+    ['做操时偷看喜欢的人','站第几排第几列，心里比谁都清楚'],
+    ['跳跃运动乱成一片','跳起来的和没跳的，一半一半'],
+    ['领操员是全校焦点','台上那位同学，动作永远标准'],
+    ['做完操还有眼保健操','“按揉天应穴”，一边按一边偷看'],
+    ['解散后冲向小卖部','辣条、干脆面、汽水，十分钟抢完'],
+    ['评比流动红旗','做操不齐要扣分，班长回来训话'],
+  ];
+  const checks=$('#checks'), prog=$('#prog'), C=2*Math.PI*44;
+  prog.style.strokeDasharray=C; prog.style.strokeDashoffset=C;
+  let saved=[]; try{ saved=JSON.parse(localStorage.getItem('kjc2')||'[]'); }catch(e){}
+  ITEMS.forEach((it,i)=>{ const b=document.createElement('button'); b.className='check'+(saved.includes(i)?' on':''); b.innerHTML=`<span class="box"></span><div><b>${it[0]}</b><span>${it[1]}</span></div>`; b.onclick=()=>{ b.classList.toggle('on'); upd(); }; checks.appendChild(b); });
+  function upd(){
+    const on=[...checks.children].map((c,i)=>c.classList.contains('on')?i:-1).filter(i=>i>=0), n=on.length;
+    $('#scoreNum').textContent=n; prog.style.strokeDashoffset=C*(1-n/ITEMS.length);
+    $('#verdict').textContent= n===0?'先勾一条试试': n<=3?'你可能是转学生？': n<=6?'该做的做了，该偷懒的也偷懒了': n<=9?'资深课间操人，前奏一响就站好了':'你就是那个领操员吧';
+    try{ localStorage.setItem('kjc2',JSON.stringify(on)); }catch(e){}
+  }
+  $('#resetBtn').onclick=()=>{ [...checks.children].forEach(c=>c.classList.remove('on')); upd(); };
+  upd();
+
+  /* ---------- 胶片带 ---------- */
+  const F=[['s_0_8','回头看了一眼镜头'],['s_3_5','走廊里那件红外套'],['s_6_6','站第三排的你'],['s_10_2','雨后的伸展运动'],['s_14_2','张开双臂'],['s_15_6','扶着膝盖算一节'],['s_18_0','篮球架下'],['s_20_5','跳跃运动，最后一节']];
+  const one=F.map(([f,c],i)=>`<figure class="frame"><img src="assets/${f}.jpg" alt=""><span class="fno">${String(i+1).padStart(2,'0')}A</span><figcaption>${c}</figcaption></figure>`).join('');
+  $('#trackRow').innerHTML=one+one;
+
+  /* ---------- 下课铃 ---------- */
+  $('#bellBtn').onclick=()=>{ let i=0; const iv=setInterval(()=>{ tone(i%2?1180:1320,.09,'triangle',.11); if(++i>28) clearInterval(iv); },60); };
+})();
+</script>
+</body>
+</html>
